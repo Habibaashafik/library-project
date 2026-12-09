@@ -1,31 +1,49 @@
 package com.library.loan_service.controller;
 
 import com.library.loan_service.dto.LoanResponse;
+import com.library.loan_service.exception.UnauthorizedException;
 import com.library.loan_service.service.LoanService;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * Service-to-service endpoints for Fine Service. NOT routed by the API Gateway
- * (no route matches /internal/**, and the discovery locator must stay disabled).
+ * Service-to-service endpoints for Fines Service. Every call must carry the
+ * X-Internal-Service-Key header. Not routed by the API Gateway.
  */
 @RestController
 @RequestMapping("/internal/loans")
 public class InternalLoanController {
 
     private final LoanService service;
+    private final byte[] expectedKey;
 
-    public InternalLoanController(LoanService service) {
+    public InternalLoanController(LoanService service,
+                                  @Value("${security.internal.api-key}") String apiKey) {
         this.service = service;
+        this.expectedKey = apiKey.getBytes(StandardCharsets.UTF_8);
     }
 
     @GetMapping("/overdue")
-    public List<LoanResponse> overdue() {
+    public List<LoanResponse> overdue(
+            @RequestHeader(name = "X-Internal-Service-Key", required = false) String suppliedKey) {
+        verifyInternalKey(suppliedKey);
         return service.overdue();
     }
 
     @GetMapping("/{loanId}")
-    public LoanResponse get(@PathVariable("loanId") Long loanId) {
+    public LoanResponse get(@PathVariable("loanId") Long loanId,
+            @RequestHeader(name = "X-Internal-Service-Key", required = false) String suppliedKey) {
+        verifyInternalKey(suppliedKey);
         return service.get(loanId);
+    }
+
+    private void verifyInternalKey(String suppliedKey) {
+        if (suppliedKey == null
+                || !MessageDigest.isEqual(expectedKey, suppliedKey.getBytes(StandardCharsets.UTF_8))) {
+            throw new UnauthorizedException("Invalid internal service key");
+        }
     }
 }

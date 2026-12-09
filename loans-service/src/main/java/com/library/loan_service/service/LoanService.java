@@ -6,6 +6,7 @@ import com.library.loan_service.domain.LoanStatus;
 import com.library.loan_service.domain.RenewalRequest;
 import com.library.loan_service.domain.RenewalStatus;
 import com.library.loan_service.dto.LoanResponse;
+import com.library.loan_service.event.LateReturnConfirmedEvent;
 import com.library.loan_service.exception.ForbiddenException;
 import com.library.loan_service.exception.NotFoundException;
 import com.library.loan_service.repository.LoanRepository;
@@ -14,6 +15,7 @@ import java.time.LocalDate;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,11 +27,14 @@ public class LoanService {
     private final LoanRepository loans;
     private final RenewalRequestRepository renewals;
     private final BookServiceAdapter books;
+    private final ApplicationEventPublisher events;
 
-    public LoanService(LoanRepository loans, RenewalRequestRepository renewals, BookServiceAdapter books) {
+    public LoanService(LoanRepository loans, RenewalRequestRepository renewals, BookServiceAdapter books,
+                       ApplicationEventPublisher events) {
         this.loans = loans;
         this.renewals = renewals;
         this.books = books;
+        this.events = events;
     }
 
     /** FR-LOAN-07: current loans and history (status optional filter). */
@@ -76,6 +81,11 @@ public class LoanService {
         List<RenewalRequest> pending = renewals.findByLoanIdAndStatus(loanId, RenewalStatus.PENDING);
         pending.forEach(r -> r.reject(librarianId));
         renewals.saveAll(pending);
+
+        // Late return -> Fines Service is notified AFTER this transaction commits (see FineNotifier).
+        if (saved.overdueDays(LocalDate.now()) > 0) {
+            events.publishEvent(new LateReturnConfirmedEvent(saved.getId()));
+        }
 
         log.info("Librarian {} confirmed return of loan {} (overdue days: {})",
                 librarianId, loanId, saved.overdueDays(LocalDate.now()));

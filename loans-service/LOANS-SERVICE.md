@@ -72,3 +72,7 @@ context LoanService::confirmReturn(l : Loan)
   pre : l.status <> LoanStatus::RETURNED
   post: l.status = LoanStatus::RETURNED and l.bookCopy.status = CopyStatus::AVAILABLE
 ```
+
+## Fines Service integration
+- Internal endpoints (`/internal/loans/**`) require header `X-Internal-Service-Key` (value of `security.internal.api-key`, env `INTERNAL_SERVICE_API_KEY`, same in both services). Missing/wrong key -> 401.
+- When a librarian confirms a **late** return, Loan Service calls `POST /internal/fines/loans/{id}/calculate` on `fines-service` (Eureka) **after the commit**, via `FineNotifier`. If Fines Service is down the return stays confirmed and an ERROR is logged (call the endpoint again later).

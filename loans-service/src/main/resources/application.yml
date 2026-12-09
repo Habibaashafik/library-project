@@ -28,3 +28,8 @@ library:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+
+security:
+  internal:
+    # must be the SAME value in Fines Service (env var INTERNAL_SERVICE_API_KEY)
+    api-key: ${INTERNAL_SERVICE_API_KEY:dev-internal-key-change-me}
