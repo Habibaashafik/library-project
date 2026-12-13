@@ -1,26 +1,26 @@
+
 package com.library.book_service.repository;
 
 import com.library.book_service.domain.BookCopy;
-import com.library.book_service.domain.enums.CopyStatus;
+import com.library.book_service.domain.enums.BookCopyStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface BookCopyRepository extends JpaRepository<BookCopy, Long> {
-    List<BookCopy> findByBookId(Long bookId);
-    Optional<BookCopy> findByBarcode(String barcode);
-    boolean existsByBookIdAndCopyStatus(Long bookId, CopyStatus copyStatus);
+
+    List<BookCopy> findByBookIdOrderById(Long bookId);
+    boolean existsByBookIdAndStatus(Long bookId, BookCopyStatus status);
     long countByBookId(Long bookId);
-    long countByBookIdAndCopyStatus(Long bookId, CopyStatus copyStatus);
+    long countByBookIdAndStatus(Long bookId, BookCopyStatus status);
     void deleteByBookId(Long bookId);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("update BookCopy c set c.copyStatus = :to where c.id = :id and c.copyStatus = :from")
+    @Query("update BookCopy c set c.status = :to where c.id = :id and c.status = :from")
     int changeStatus(@Param("id") Long id,
-                     @Param("from") CopyStatus from,
-                     @Param("to") CopyStatus to);
+                     @Param("from") BookCopyStatus from,
+                     @Param("to") BookCopyStatus to);
 }

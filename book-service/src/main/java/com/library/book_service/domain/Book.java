@@ -1,12 +1,11 @@
 package com.library.book_service.domain;
 
 import jakarta.persistence.*;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "books")
 public class Book {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -20,19 +19,14 @@ public class Book {
     @Column(nullable = false, unique = true, length = 20)
     private String isbn;
 
-    @Column(nullable = false, length = 100)
-    private String category;
-
-    @Column(length = 1000)
-    private String description;
-
-    @OneToMany(mappedBy = "book")
-    private List<BookCopy> copies = new ArrayList<>();
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id", nullable = false)
+    private Category category;
 
     public Book() {
     }
 
-    public Book(String title, String author, String isbn, String category) {
+    public Book(String title, String author, String isbn, Category category) {
         this.title = title;
         this.author = author;
         this.isbn = isbn;
@@ -43,22 +37,23 @@ public class Book {
     public String getTitle() { return title; }
     public String getAuthor() { return author; }
     public String getIsbn() { return isbn; }
-    public String getCategory() { return category; }
-    public String getDescription() { return description; }
+    public Category getCategory() { return category; }
 
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public void updateDetails(String title, String author, String isbn, String category, String description) {
+    public void setTitle(String title) {
         this.title = title;
-        this.author = author;
-        this.isbn = isbn;
-        this.category = category;
-        this.description = description;
     }
 
-    public boolean isAvailable() {
-        return copies.stream().anyMatch(BookCopy::isAvailable);
+    public void setAuthor(String author) {
+        this.author = author;
+    }
+
+    public void setIsbn(String isbn) {
+        this.isbn = isbn;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
     }
 }
+
+
