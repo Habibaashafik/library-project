@@ -38,7 +38,6 @@ public class BorrowRequestService {
         this.props = props;
     }
 
-    /** FR-LOAN-01 / BR-01 */
     @Transactional
     public BorrowRequestResponse submit(Long memberId, Long bookCopyId) {
         BookCopyResponse copy = books.getCopy(bookCopyId);
@@ -50,7 +49,6 @@ public class BorrowRequestService {
         return BorrowRequestResponse.from(saved);
     }
 
-    /** FR-LOAN-02 */
     @Transactional
     public BorrowRequestResponse cancel(Long memberId, Long requestId) {
         BorrowRequest request = find(requestId);
@@ -61,13 +59,12 @@ public class BorrowRequestService {
         return BorrowRequestResponse.from(requests.save(request));
     }
 
-    /** FR-LOAN-04..06, BR-02..04 */
     @Transactional
     public LoanResponse approve(Long librarianId, Long requestId) {
         BorrowRequest request = find(requestId);
         request.assertPending();
 
-        // Atomic AVAILABLE -> BORROWED in Book Service; fails with 409 if another request got the copy first.
+        
         books.borrowCopy(request.getBookCopyId());
         try {
             request.approve(librarianId);
@@ -83,7 +80,7 @@ public class BorrowRequestService {
         }
     }
 
-    /** FR-LOAN-04 */
+    
     @Transactional
     public BorrowRequestResponse reject(Long librarianId, Long requestId) {
         BorrowRequest request = find(requestId);
@@ -91,7 +88,7 @@ public class BorrowRequestService {
         return BorrowRequestResponse.from(requests.save(request));
     }
 
-    /** FR-LOAN-03 */
+  
     @Transactional(readOnly = true)
     public List<BorrowRequestResponse> pending() {
         return requests.findByStatusOrderByRequestDateAsc(BorrowRequestStatus.PENDING)

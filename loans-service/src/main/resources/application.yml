@@ -7,7 +7,7 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/loan_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true}
     username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:root}
+    password: ${DB_PASSWORD:root12345}
   jpa:
     open-in-view: false
     hibernate:
@@ -22,8 +22,8 @@ eureka:
 
 library:
   loan:
-    default-duration-days: 14   # TODO confirm with the team (section 10 of the requirements)
-    renewal-duration-days: 7    # days added when a renewal is approved
+    default-duration-days: 14   
+    renewal-duration-days: 7    
 
 springdoc:
   swagger-ui:
@@ -31,5 +31,5 @@ springdoc:
 
 security:
   internal:
-    # must be the SAME value in Fines Service (env var INTERNAL_SERVICE_API_KEY)
+    
     api-key: ${INTERNAL_SERVICE_API_KEY:dev-internal-key-change-me}

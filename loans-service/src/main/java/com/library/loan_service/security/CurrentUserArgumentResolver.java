@@ -8,10 +8,7 @@ import org.springframework.web.context.request.NativeWebRequest;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 
-/**
- * Builds a CurrentUser from the X-User-Id and X-User-Role headers.
- * The API Gateway must validate the JWT and set these headers (see LOANS-SERVICE.md).
- */
+
 @Component
 public class CurrentUserArgumentResolver implements HandlerMethodArgumentResolver {
 

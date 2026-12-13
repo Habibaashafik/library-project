@@ -49,14 +49,14 @@ public class Loan {
         this.status = LoanStatus.ACTIVE;
     }
 
-    /** BR-05: only an Active loan can be renewed or have a return requested. */
+    
     public void assertActive() {
         if (status != LoanStatus.ACTIVE) {
             throw new BusinessRuleException("Loan " + id + " is " + status + "; the operation requires an ACTIVE loan");
         }
     }
 
-    /** BR-07: due date changes only here, called after Librarian approval. */
+    
     public void renew(int days) {
         assertActive();
         dueDate = dueDate.plusDays(days);
@@ -73,7 +73,6 @@ public class Loan {
         }
     }
 
-    /** BR-08/BR-09: called only by the Librarian's confirmation of the physical return. */
     public void confirmReturn(Long librarianId, LocalDate today) {
         assertReturnable();
         status = LoanStatus.RETURNED;
@@ -81,7 +80,7 @@ public class Loan {
         returnConfirmedBy = librarianId;
     }
 
-    /** Calendar days past the due date (no grace period). Fine Service can use this. */
+   
     public int overdueDays(LocalDate today) {
         LocalDate end = returnDate != null ? returnDate : today;
         return (int) Math.max(0, ChronoUnit.DAYS.between(dueDate, end));

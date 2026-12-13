@@ -1,6 +1,9 @@
+
 package com.library.loan_service.exception;
 
 import java.time.Instant;
+import java.util.Map;
 
-public record ApiError(Instant timestamp, int status, String error, String message, String path) {
+
+public record ApiError(Instant timestamp, int status, String message, Map<String, String> errors, String path) {
 }

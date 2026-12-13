@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 
-/** Calls Fines Service through Eureka (service id "fines-service"). */
+
 @FeignClient(name = "fines-service")
 public interface FineClient {
 

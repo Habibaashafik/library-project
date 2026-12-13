@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-/** Forwards the caller's identity headers to the services Loan Service calls via Feign. */
+
 @Configuration
 public class FeignConfig {
 

@@ -37,7 +37,7 @@ public class LoanService {
         this.events = events;
     }
 
-    /** FR-LOAN-07: current loans and history (status optional filter). */
+   
     @Transactional(readOnly = true)
     public List<LoanResponse> myLoans(Long memberId, LoanStatus status) {
         List<Loan> result = status == null
@@ -57,7 +57,7 @@ public class LoanService {
                 .stream().map(LoanResponse::from).toList();
     }
 
-    /** FR-LOAN-08 */
+    
     @Transactional
     public LoanResponse requestReturn(Long memberId, Long loanId) {
         Loan loan = find(loanId);
@@ -68,7 +68,7 @@ public class LoanService {
         return LoanResponse.from(loans.save(loan));
     }
 
-    /** FR-LOAN-09 / BR-08 / BR-09: only here does the loan become Returned and the copy Available. */
+   
     @Transactional
     public LoanResponse confirmReturn(Long librarianId, Long loanId) {
         Loan loan = find(loanId);
@@ -77,12 +77,12 @@ public class LoanService {
         loan.confirmReturn(librarianId, LocalDate.now());
         Loan saved = loans.save(loan);
 
-        // A returned loan can no longer be renewed: close any renewal request still pending.
+        
         List<RenewalRequest> pending = renewals.findByLoanIdAndStatus(loanId, RenewalStatus.PENDING);
         pending.forEach(r -> r.reject(librarianId));
         renewals.saveAll(pending);
 
-        // Late return -> Fines Service is notified AFTER this transaction commits (see FineNotifier).
+       
         if (saved.overdueDays(LocalDate.now()) > 0) {
             events.publishEvent(new LateReturnConfirmedEvent(saved.getId()));
         }
@@ -92,13 +92,13 @@ public class LoanService {
         return LoanResponse.from(saved);
     }
 
-    /** Used by Fine Service (internal endpoint). */
+   
     @Transactional(readOnly = true)
     public LoanResponse get(Long loanId) {
         return LoanResponse.from(find(loanId));
     }
 
-    /** Used by Fine Service: loans past their due date that are not yet returned. */
+   
     @Transactional(readOnly = true)
     public List<LoanResponse> overdue() {
         return loans.findByStatusInAndDueDateBeforeOrderByDueDateAsc(

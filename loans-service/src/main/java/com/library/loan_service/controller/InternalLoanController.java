@@ -1,20 +1,23 @@
+
 package com.library.loan_service.controller;
 
 import com.library.loan_service.dto.LoanResponse;
 import com.library.loan_service.exception.UnauthorizedException;
 import com.library.loan_service.service.LoanService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
-/**
- * Service-to-service endpoints for Fines Service. Every call must carry the
- * X-Internal-Service-Key header. Not routed by the API Gateway.
- */
+
 @RestController
 @RequestMapping("/internal/loans")
+@Tag(name = "Internal (used by Fines Service, not through the Gateway)")
 public class InternalLoanController {
 
     private final LoanService service;
@@ -27,6 +30,11 @@ public class InternalLoanController {
     }
 
     @GetMapping("/overdue")
+    @Operation(summary = "Loans past their due date that are not yet returned (X-Internal-Service-Key)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Overdue loans"),
+            @ApiResponse(responseCode = "401", description = "Missing or invalid internal service key")
+    })
     public List<LoanResponse> overdue(
             @RequestHeader(name = "X-Internal-Service-Key", required = false) String suppliedKey) {
         verifyInternalKey(suppliedKey);
@@ -34,6 +42,12 @@ public class InternalLoanController {
     }
 
     @GetMapping("/{loanId}")
+    @Operation(summary = "Get one loan; used by Fines Service to calculate a fine (X-Internal-Service-Key)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Loan found"),
+            @ApiResponse(responseCode = "401", description = "Missing or invalid internal service key"),
+            @ApiResponse(responseCode = "404", description = "Loan not found")
+    })
     public LoanResponse get(@PathVariable("loanId") Long loanId,
             @RequestHeader(name = "X-Internal-Service-Key", required = false) String suppliedKey) {
         verifyInternalKey(suppliedKey);

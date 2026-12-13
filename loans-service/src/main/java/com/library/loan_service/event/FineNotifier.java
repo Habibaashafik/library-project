@@ -8,11 +8,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-/**
- * Tells Fines Service about a late return only AFTER the return is committed,
- * so Fines Service (which reads the loan back from us) sees status RETURNED.
- * If Fines Service is down, the return stays confirmed and the failure is logged.
- */
+
 @Component
 public class FineNotifier {
 

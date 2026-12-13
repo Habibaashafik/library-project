@@ -6,7 +6,7 @@ import com.library.loan_service.exception.NotFoundException;
 import feign.FeignException;
 import org.springframework.stereotype.Component;
 
-/** Wraps BookClient and translates Feign failures into this service's exceptions. */
+
 @Component
 public class BookServiceAdapter {
 
@@ -24,7 +24,7 @@ public class BookServiceAdapter {
         }
     }
 
-    /** Atomic on the Book Service side: two approvals for the same copy cannot both succeed. */
+    
     public void borrowCopy(Long copyId) {
         try {
             client.markBorrowed(copyId);

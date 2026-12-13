@@ -3,7 +3,7 @@ package com.library.loan_service.security;
 import com.library.loan_service.exception.ForbiddenException;
 import java.util.Arrays;
 
-/** The authenticated caller, as forwarded by the API Gateway in X-User-Id / X-User-Role. */
+
 public record CurrentUser(Long id, Role role) {
 
     public void requireRole(Role... allowed) {
