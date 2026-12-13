@@ -1,10 +1,6 @@
-
 package com.library.book_service.domain.enums;
 
-public enum BookCopyStatus {
+public enum CopyStatus {
     AVAILABLE,
     BORROWED
 }
-
-
-
