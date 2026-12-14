@@ -84,6 +84,16 @@ services:
       eureka-server:
         condition: service_started
 
+  frontend:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "5500:80"
+    volumes:
+      - ./Frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - api-gateway
+
   api-gateway:
     build: ./api-gateway
     restart: unless-stopped
