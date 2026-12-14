@@ -9,8 +9,16 @@ spring:
     gateway:
       server:
         webflux:
-          # No discovery locator: it would auto-expose EVERY service (including /internal/**)
-          # under /<service-name>/**. Only the routes below are reachable.
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOrigins:
+                  - "http://localhost:5500"
+                  - "http://127.0.0.1:5500"
+                  - "http://localhost:3000"
+                allowedMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+                allowedHeaders: "*"
+                
           routes:
             - id: member-service-route
               uri: lb://member-service
@@ -43,5 +51,4 @@ eureka:
 
 security:
   jwt:
-    # Must be the SAME Base64 value used by Member Service (signing) and Fines Service (verifying).
     secret: ${JWT_SECRET:bGlicmFyeS1kZXYtc2VjcmV0LWtleS1jaGFuZ2UtdGhpczMyYnl0ZXMh}
