@@ -31,7 +31,7 @@ public class AuthService {
         this.jwt = jwt;
     }
 
-  
+    @Transactional
     public UserResponse register(RegisterRequest req) {
         String email = User.normalizeEmail(req.email());
         if (users.existsByEmail(email)) {                                  
